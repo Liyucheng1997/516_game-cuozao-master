@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf8"><style>body{margin:0;background:#444}</style><canvas id=c></canvas>
+<script type="module">
+import * as THREE from 'three'; import { loadModel, makeGeometry } from '/src/character/loader.js';
+const q=new URLSearchParams(location.search), W=innerWidth,H=innerHeight;
+const r=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFShadowMap; r.toneMapping=THREE.ACESFilmicToneMapping;
+const s=new THREE.Scene(); s.background=new THREE.Color(0x55585c); s.add(new THREE.HemisphereLight(0xcfe0ff,0x554433,.9));
+const k=new THREE.DirectionalLight(0xfff0dd,3); k.position.set(-1.6,2.6,1.8); k.castShadow=true; k.shadow.mapSize.set(2048,2048); Object.assign(k.shadow.camera,{left:-1.2,right:1.2,top:1.5,bottom:-1.5}); k.shadow.normalBias=.01; k.target.position.set(0,1,0); s.add(k,k.target);
+const k2=new THREE.DirectionalLight(0xfff0dd,2.2); k2.position.set(1.6,2.6,-1.8); s.add(k2); 
+const rim=new THREE.DirectionalLight(0x88aaff,1); rim.position.set(2,1,1); s.add(rim);
+const m=await loadModel(q.get('m')); const mat=new THREE.MeshStandardMaterial({color:0xc99a7e,roughness:.55}); const sh=new THREE.MeshStandardMaterial({color:0x35507c,roughness:.9,side:2});
+const add=(f,mt)=>{const g=makeGeometry(m,f);const o=new THREE.Mesh(g,mt);o.castShadow=o.receiveShadow=true;s.add(o);return o};
+if(q.get('m').startsWith('hand')) add(()=>true,mat); else { add(n=>n!=='shorts',mat); if(m.meta.groups.some(g=>g.name==='shorts')&&!q.has('ns')) add(n=>n==='shorts',sh); }
+// v=x,y,z,dist,az,el|...
+const vs=(q.get('v')||'0,.86,0,3.4,0,5|0,.86,0,3.4,180,5|0,.86,0,3.4,90,5').split('|').map(v=>v.split(',').map(Number)); const cam=new THREE.PerspectiveCamera(30,W/vs.length/H,.01,20);
+r.setScissorTest(true); vs.forEach(([x,y,z,d,a,e],i)=>{const A=a*Math.PI/180,E=e*Math.PI/180; cam.position.set(x+d*Math.sin(A)*Math.cos(E),y+d*Math.sin(E),z+d*Math.cos(A)*Math.cos(E)); cam.lookAt(x,y,z); r.setViewport(i*W/vs.length,0,W/vs.length,H); r.setScissor(i*W/vs.length,0,W/vs.length,H); r.render(s,cam);});
+window.ready=1;
+</script>

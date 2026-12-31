@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id=c></canvas><script type=module>
+import * as THREE from 'three'; import {createEngine} from '/src/engine.js'; import {buildBathhouse,TABLE_Y} from '/src/world/bathhouse.js'; import {Person} from '/src/character/person.js'; import {Session} from '/src/play/session.js'; import {Fluid,FluidPass} from '/src/play/fluid.js'; import {Rolls} from '/src/play/rolls.js'; import {makeHands} from '/src/play/hands.js';
+const q=new URLSearchParams(location.search); const E=createEngine(c),W=buildBathhouse(E.scene); W.setTime(.1); for(let i=0;i<200;i++)W.update(.1,i*.1);
+const p=await new Person({type:q.get('m')||'normal',grime:+(q.get('g')??.8),hair:'short'}).load(); E.scene.add(p.group); const fl=new Fluid(); const hands=await makeHands(E.scene); const rolls=new Rolls(E.scene); const s=new Session(E,W,hands,fl,rolls); E.addFluid(new FluidPass(fl,E.camera,()=>E.ao.beautyRenderTarget.depthTexture,E.cubeTex)); E.resize();
+p.settle(q.get('p')||'prone',TABLE_Y); s.attach(p,{force:.55}); s.enabled=true; E.bakeEnv([p.group,hands.R.root,hands.L.root]); let t=0; const step=(n,f)=>{for(let i=0;i<n;i++){const dt=1/60;t+=dt;f?.(i);W.update(dt,t);fl.step(dt,p);s.update(dt,t);rolls.step(dt,p);p.update(dt,t);}};
+const proj=(x,z)=>{const v=new THREE.Vector3(x,p.height(x,z),z);E.camera.updateMatrixWorld();v.project(E.camera);s.pointer(v.x,v.y)};
+const sc=q.get('s')||'scrub'; if(+q.get('f'))s.force=+q.get('f');
+for(let i=0;i<p.nv;i++){p.S[i*4+3]=.85}p.flushAll(); const cx=+(q.get('x')??-.35),cz=+(q.get('z')??0);
+step(40,()=>proj(cx,cz)); let ms=0;
+if(sc==='scrub'){s.down=true;const T0=performance.now();step(+(q.get('n')||260),i=>proj(cx+.17*Math.sin(i*.21),cz+.05*Math.sin(i*.017)));ms=(performance.now()-T0)/260;}
+if(sc==='water'){s.tool='water';step(30,()=>proj(cx,cz));s.down=true;const T0=performance.now();step(+(q.get('n')||48),i=>proj(cx+.1*Math.sin(i*.05),cz));ms=(performance.now()-T0)/48;}
+if(sc==='foam'){s.tool='foam';s.down=true;step(260,i=>proj(cx+.17*Math.sin(i*.15),cz+.08*Math.sin(i*.03)));}
+if(sc==='cup'){s.tool='cup';for(const [x,z] of [[-.45,.07],[-.45,-.07],[-.3,.07],[-.3,-.07]]){step(30,()=>proj(x,z));s.press_(true);step(70,()=>proj(x,z));}step(600);step(30,()=>proj(-.15,.07));s.press_(true);step(24);}
+if(sc==='knock'){s.startKnock();step(138);s.knockHit();step(2);}
+console.log(sc,'cpu ms/frame',ms.toFixed(2),'rolls',rolls.count,'prog',JSON.stringify(p.progress().all),'dirt',s.dirt.toFixed(2),'flow',s.flow.toFixed(2),'parts',fl.alive);
+if(q.get('v')){const [x,y,z,a,b,d]=q.get('v').split(',').map(Number);E.camera.position.set(x,y,z);E.camera.lookAt(a,b,d);}
+for(let i=0;i<4;i++)E.render(i*.01); window.ready=1; window.dbg={E,W,s,p,fl,rolls};
+</script>

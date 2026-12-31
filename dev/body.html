@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id=c></canvas><script type=module>
+import * as THREE from 'three'; import {createEngine} from '/src/engine.js'; import {buildBathhouse,TABLE_Y} from '/src/world/bathhouse.js'; import {Person} from '/src/character/person.js'; import {tattooTexture} from '/src/character/skin.js';
+const q=new URLSearchParams(location.search); const E=createEngine(c),W=buildBathhouse(E.scene); W.setTime(.1); for(let i=0;i<200;i++)W.update(.1,i*.1);
+const p=await new Person({type:q.get('m')||'normal',grime:+(q.get('g')??.6),lod:q.has('lod'),hair:q.get('h')||'short',tattoo:q.has('tat')?tattooTexture():null}).load(); E.scene.add(p.group); const pose=q.get('p')||'prone';
+if(q.has('lod')){p.root.position.set(0,.2,-1.2);p.setPose(pose);}else if(pose==='stand'){p.root.position.set(.3,0,-1.3);p.eyeT=1;p.eye=1;} else {let t0=performance.now();p.settle(pose,TABLE_Y);console.log('settle',performance.now()-t0|0,'reach',p.reach[pose].all.length);}
+if(q.has('st')){ // 演示状态带
+ const P=p.wp,S=p.S,T=p.S2; for(let i=0;i<p.nv;i++){const x=P[i*3],z=P[i*3+2]; S[i*4+3]=x>-.6?.9:.2; if(x>-.3&&x<-.1){S[i*4]*=.4;S[i*4+1]=.8;} if(x>=-.1&&x<.1){S[i*4]=0;S[i*4+2]=.7;} if(x>.1&&x<.55){S[i*4]=0;} if(x>.35&&x<.6){T[i*4]=.9;}} p.flushAll();}
+const [x,y,z,a,b,d,fv]=(q.get('v')||'0,1.75,.75,0,.8,-.05').split(',').map(Number); E.camera.position.set(x,y,z);E.camera.lookAt(a,b,d);if(fv){E.camera.fov=fv;E.camera.updateProjectionMatrix();}
+E.bakeEnv([p.group]); for(let i=0;i<8;i++){p.update(.016,1+i*.016);p.blink=2;E.render(i*.01);} window.ready=1;
+</script>
