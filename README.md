@@ -2,7 +2,9 @@
 
 第一人称 3D 搓澡模拟器。东风大众浴池，一张床，一条巾，一桶热水，从新来的学徒干到搓澡宗师。
 
-双击 `启动游戏.bat` 就能玩（需要 Node.js；第一次会自动安装依赖并打包）。开发时用 `npm run dev`，地址是 http://localhost:5516 。
+在线玩：https://liyucheng1997.github.io/516_game-cuozao-master/ （第一次打开要下载约 30 MB 的模型和代码，建议用带独立显卡的电脑）
+
+本地玩：双击 `启动游戏.bat` 就能玩（需要 Node.js；第一次会自动安装依赖并打包）。开发时用 `npm run dev`，地址是 http://localhost:5516 。
 
 ## 操作
 
